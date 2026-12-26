@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c272d">
+<meta name="color-scheme" content="dark">
+<title>Garita</title>
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/css/app.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="pagina-app">
+
+<main id="acceso" class="acceso" hidden>
+  <h1>Garita</h1>
+  <form id="form-crear" hidden>
+    <h2>Creá tu clave</h2>
+    <p>La vas a usar para entrar desde cualquier equipo. Mínimo 8 caracteres.</p>
+    <label>Clave nueva <input type="password" name="clave" autocomplete="new-password" minlength="8" required></label>
+    <label>Repetí la clave <input type="password" name="repetida" autocomplete="new-password" minlength="8" required></label>
+    <p class="error" role="alert"></p>
+    <button class="boton">Crear clave y entrar</button>
+  </form>
+  <form id="form-entrar" hidden>
+    <h2>Entrá con tu clave</h2>
+    <label>Clave <input type="password" name="clave" autocomplete="current-password" required></label>
+    <p class="error" role="alert"></p>
+    <button class="boton">Entrar</button>
+  </form>
+  <div id="acceso-espera" hidden>
+    <h2>Falta un paso</h2>
+    <p>Creá la clave desde la PC donde corre Garita. Esta página se actualiza sola.</p>
+  </div>
+  <div id="acceso-sin-conexion" hidden>
+    <h2>Sin conexión</h2>
+    <p></p>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <header class="barra">
+    <h1 class="marca">Garita</h1>
+    <div class="vistas" role="group" aria-label="Cantidad de cámaras a la vista">
+      <button type="button" class="boton-icono" data-vista-boton="1" data-icono="vista1" title="Ver 1 cámara" aria-label="Ver 1 cámara"></button>
+      <button type="button" class="boton-icono" data-vista-boton="2" data-icono="vista2" title="Ver 2 cámaras" aria-label="Ver 2 cámaras"></button>
+      <button type="button" class="boton-icono" data-vista-boton="3" data-icono="vista3" title="Ver 3 cámaras" aria-label="Ver 3 cámaras"></button>
+      <button type="button" class="boton-icono" data-vista-boton="4" data-icono="vista4" title="Ver 4 cámaras" aria-label="Ver 4 cámaras"></button>
+    </div>
+    <span id="reconectando" class="reconectando" role="status" hidden>Reconectando…</span>
+    <div class="acciones">
+      <span class="caja-interruptor"><button type="button" id="interruptor" class="boton-icono con-texto" data-icono="campanaFalta" aria-label="Avisos sin configurar"><span class="texto">Avisos sin configurar</span></button></span>
+      <button type="button" class="boton-icono solo-grande" data-accion="movimientos" data-icono="movimientos" title="Movimientos" aria-label="Movimientos"></button>
+      <button type="button" class="boton-icono solo-grande" data-accion="agregar" data-icono="mas" title="Agregar cámara" aria-label="Agregar cámara"></button>
+      <button type="button" class="boton-icono solo-grande" data-accion="camaras" data-icono="lista" title="Cámaras" aria-label="Cámaras"></button>
+      <button type="button" class="boton-icono solo-grande" data-accion="conectar" data-icono="celular" title="Conectar otro equipo" aria-label="Conectar otro equipo"></button>
+      <button type="button" class="boton-icono solo-grande" data-accion="ajustes" data-icono="ajustes" title="Ajustes de avisos" aria-label="Ajustes de avisos"></button>
+      <button type="button" class="boton-icono solo-grande" data-accion="completa" data-icono="completa" title="Pantalla completa (F)" aria-label="Pantalla completa"></button>
+      <button type="button" class="boton-icono solo-grande" data-accion="salir" data-icono="salir" title="Salir" aria-label="Salir"></button>
+      <button type="button" class="boton-icono solo-chico" data-accion="menu" data-icono="menu" title="Menú" aria-label="Menú"></button>
+    </div>
+  </header>
+
+  <div class="pared">
+    <div id="mosaico" class="mosaico" data-vista="1" data-forma="ancha"></div>
+    <section id="bienvenida" class="bienvenida" hidden>
+      <h2>Todavía no hay cámaras</h2>
+      <p>Empezá con la de este equipo o conectá una que esté en tu red.</p>
+      <button type="button" class="boton grande" data-accion="usarEquipo" data-icono="camara">Usar la cámara de este equipo</button>
+      <button type="button" class="boton secundario" data-accion="conectarIp">Conectar cámara por IP</button>
+    </section>
+  </div>
+
+  <aside id="panel" class="panel" aria-label="Controles de la cámara elegida" data-modo="digital">
+    <div class="panel-cabeza">
+      <h2 id="panel-nombre">Ninguna cámara</h2>
+      <fieldset id="modo" class="segmentado" hidden>
+        <legend class="solo-lector">Qué mueven el pad y el zoom</legend>
+        <label><input type="radio" name="modo" value="digital" checked><span>Digital</span></label>
+        <label><input type="radio" name="modo" value="motor"><span>Motor</span></label>
+      </fieldset>
+    </div>
+    <div class="mini">
+      <canvas id="encuadre" tabindex="0" role="img" aria-label="Encuadre: la imagen completa con un recuadro en la parte que estás viendo. Arrastralo o movelo con las flechas."></canvas>
+    </div>
+    <div class="pad" role="group" aria-label="Mover">
+      <button type="button" class="p-arriba" data-dir="0,1" data-icono="arriba" title="Arriba" aria-label="Mover arriba"></button>
+      <button type="button" class="p-izq" data-dir="-1,0" data-icono="izquierda" title="Izquierda" aria-label="Mover a la izquierda"></button>
+      <button type="button" class="p-centro" id="ver-completa">Ver completa</button>
+      <button type="button" class="p-der" data-dir="1,0" data-icono="derecha" title="Derecha" aria-label="Mover a la derecha"></button>
+      <button type="button" class="p-abajo" data-dir="0,-1" data-icono="abajo" title="Abajo" aria-label="Mover abajo"></button>
+    </div>
+    <div class="zoom">
+      <button type="button" data-z="-1" data-icono="menos" title="Alejar (-)" aria-label="Alejar"></button>
+      <input type="range" id="zoom" min="0" max="100" value="0" aria-label="Zoom">
+      <output id="zoom-valor" for="zoom">1,0×</output>
+      <button type="button" data-z="1" data-icono="mas" title="Acercar (+)" aria-label="Acercar"></button>
+    </div>
+    <button type="button" id="editar-actual" class="boton secundario panel-pie" data-accion="editarActual">Editar cámara</button>
+  </aside>
+
+  <button type="button" id="abrir-controles" class="boton-icono flotar" data-accion="controles" data-icono="controles" aria-expanded="false" title="Controles" aria-label="Mostrar u ocultar controles"></button>
+</div>
+
+<dialog id="dlg-menu" aria-labelledby="titulo-menu">
+  <div class="dlg-cabeza"><h2 id="titulo-menu">Menú</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+  <div class="menu">
+    <button type="button" data-accion="movimientos" data-icono="movimientos">Movimientos</button>
+    <button type="button" data-accion="agregar" data-icono="mas">Agregar cámara</button>
+    <button type="button" data-accion="camaras" data-icono="lista">Cámaras</button>
+    <button type="button" data-accion="conectar" data-icono="celular">Conectar otro equipo</button>
+    <button type="button" data-accion="ajustes" data-icono="ajustes">Ajustes de avisos</button>
+    <button type="button" data-accion="completa" data-icono="completa">Pantalla completa</button>
+    <button type="button" data-accion="salir" data-icono="salir">Salir</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-camara" aria-labelledby="titulo-camara">
+  <form id="form-camara" novalidate>
+    <div class="dlg-cabeza"><h2 id="titulo-camara">Agregar cámara</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+
+    <fieldset id="tipos" class="tipos">
+      <legend>¿Qué cámara es?</legend>
+      <label><input type="radio" name="tipo" value="equipo"><span><strong>Este equipo</strong>La cámara que tiene este celular o PC</span></label>
+      <label><input type="radio" name="tipo" value="celular" checked><span><strong>Celular con app de cámara</strong>IP Webcam o DroidCam</span></label>
+      <label><input type="radio" name="tipo" value="seguridad"><span><strong>Cámara de seguridad</strong>Hikvision, Dahua, Tapo, Reolink u otra con ONVIF</span></label>
+      <label><input type="radio" name="tipo" value="direccion"><span><strong>Dirección completa</strong>Si ya sabés la URL del video</span></label>
+    </fieldset>
+
+    <p id="nota-equipo" hidden>Para cambiar qué lente usa, abrí Garita en ese equipo.</p>
+
+    <div id="campos-equipo" data-para="equipo">
+      <video id="previa-video" autoplay muted playsinline hidden></video>
+      <label>Cámara de este equipo <select name="videoInput"></select></label>
+    </div>
+
+    <label data-para="celular">App <select name="app"><option value="ipwebcam">IP Webcam (Android)</option><option value="droidcam">DroidCam</option></select></label>
+
+    <div data-para="seguridad">
+      <button type="button" class="boton secundario" id="buscar-red">Buscar cámaras en mi red</button>
+      <div id="encontradas" class="encontradas" aria-live="polite"></div>
+    </div>
+
+    <div class="fila" data-para="celular seguridad">
+      <label class="crece">IP de la cámara <input name="host" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.50"></label>
+      <label class="corto" data-para="celular">Puerto <input name="puertoApp" inputmode="numeric" autocomplete="off"></label>
+    </div>
+
+    <label data-para="direccion">Dirección del video <input name="url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="rtsp://192.168.1.50:554/stream1"></label>
+
+    <div class="fila" data-para="celular seguridad direccion">
+      <label class="crece">Usuario <input name="usuario" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="crece">Clave de la cámara <input name="clave" type="password" autocomplete="new-password"></label>
+    </div>
+    <p id="ayuda-clave" class="ayuda" data-para="celular seguridad direccion" hidden>Dejá la clave vacía para mantener la guardada. Si cambiás la dirección, escribila de nuevo.</p>
+
+    <div data-para="seguridad">
+      <button type="button" class="boton secundario" id="detectar">Detectar automáticamente (ONVIF)</button>
+      <div id="resultado" aria-live="polite"></div>
+      <label>Marca, si la detección no funciona
+        <select name="marca">
+          <option value="hikvision">Hikvision</option>
+          <option value="dahua">Dahua, Imou o Amcrest</option>
+          <option value="tapo">TP-Link Tapo</option>
+          <option value="reolink">Reolink</option>
+          <option value="onvif">Detectada con ONVIF</option>
+        </select>
+      </label>
+      <fieldset class="opciones">
+        <legend>Calidad</legend>
+        <label class="casilla"><input type="radio" name="calidad" value="fluida" checked><span>Fluida</span></label>
+        <label class="casilla"><input type="radio" name="calidad" value="alta"><span>Alta</span></label>
+      </fieldset>
+      <details>
+        <summary>Puertos</summary>
+        <div class="fila">
+          <label class="crece">Puerto RTSP <input name="puertoRtsp" inputmode="numeric" autocomplete="off"></label>
+          <label class="crece">Puerto ONVIF <input name="onvifPuerto" inputmode="numeric" autocomplete="off" placeholder="Automático"></label>
+        </div>
+      </details>
+    </div>
+
+    <label>Nombre <input name="nombre" maxlength="40" autocomplete="off" placeholder="Patio, Entrada, Cocina"></label>
+
+    <div id="previa-imagen" class="previa-imagen" aria-live="polite"></div>
+    <p id="form-error" class="error" role="alert"></p>
+    <div class="dlg-pie">
+      <button type="button" class="boton secundario" id="probar" data-para="celular seguridad direccion">Probar conexión</button>
+      <button class="boton" id="guardar-camara">Guardar cámara</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-camaras" aria-labelledby="titulo-camaras">
+  <div class="dlg-cabeza"><h2 id="titulo-camaras">Cámaras</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+  <ul id="lista-camaras" class="lista"></ul>
+</dialog>
+
+<dialog id="dlg-conectar" aria-labelledby="titulo-conectar">
+  <div class="dlg-cabeza"><h2 id="titulo-conectar">Conectar otro equipo</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+  <fieldset class="segmentado ancho">
+    <legend class="solo-lector">Para qué vas a usar el otro equipo</legend>
+    <label><input type="radio" name="destino" value="ver" checked><span>Para mirar</span></label>
+    <label><input type="radio" name="destino" value="camara"><span>Como cámara</span></label>
+  </fieldset>
+  <div id="qr" class="qr" aria-live="polite"></div>
+  <p class="ayuda">El equipo tiene que estar en el mismo wifi. La primera vez va a avisar que la conexión no es privada: tocá «Configuración avanzada» y «Continuar».</p>
+</dialog>
+
+<dialog id="dlg-avisos" aria-labelledby="titulo-avisos">
+  <div class="dlg-cabeza"><h2 id="titulo-avisos">Avisos por movimiento</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+  <p class="atencion">Los avisos solo funcionan mientras la PC con Garita está prendida y sin suspender. Si la cámara es un celular o una webcam, además tiene que estar abierta la página en ese equipo.</p>
+  <p id="falta-ffmpeg" class="error" hidden>No encontré ffmpeg en la PC, así que no se puede detectar movimiento. Corré «npm install» de nuevo o instalá ffmpeg y reiniciá Garita.</p>
+  <p id="sin-canal" class="atencion" hidden>Los movimientos se están guardando, pero no se le avisa a nadie. Activá el correo o Telegram, más abajo.</p>
+  <h3>Cámaras vigiladas</h3>
+  <div id="vigiladas"></div>
+  <form id="form-avisos">
+    <h3>Cuándo avisar</h3>
+    <label class="casilla"><input type="checkbox" name="activo"><span>Avisos activados</span></label>
+    <label class="casilla"><input type="checkbox" name="horario"><span>Solo en este horario</span></label>
+    <div class="fila">
+      <label class="crece">Desde <input type="time" name="desde"></label>
+      <label class="crece">Hasta <input type="time" name="hasta"></label>
+    </div>
+    <label>Tiempo mínimo entre avisos de una misma cámara
+      <select name="intervalo"><option value="1">1 minuto</option><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select>
+    </label>
+    <p class="resultado" role="status"></p>
+  </form>
+  <form id="form-correo" novalidate>
+    <h3>Correo</h3>
+    <label class="casilla"><input type="checkbox" name="activo"><span>Avisarme por correo</span></label>
+    <label>Servicio <select name="preset"><option value="gmail">Gmail</option><option value="otro">Otro correo</option></select></label>
+    <p id="ayuda-gmail" class="ayuda">Gmail no acepta tu clave de siempre. Activá la verificación en 2 pasos en tu cuenta de Google, creá una «contraseña de aplicación» y pegala acá.</p>
+    <div id="smtp-propio" class="fila" hidden>
+      <label class="crece">Servidor SMTP <input name="host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mail.example.com"></label>
+      <label class="corto">Puerto <select name="puerto"><option value="465">465</option><option value="587">587</option></select></label>
+    </div>
+    <label>Tu cuenta de correo <input type="email" name="usuario" autocomplete="off" autocapitalize="off" placeholder="nombre@example.com"></label>
+    <label>Contraseña <input type="password" name="clave" autocomplete="new-password"></label>
+    <label>Mandar a (hasta 5, separados por coma) <input name="para" autocomplete="off" autocapitalize="off" placeholder="Si lo dejás vacío, a tu propia cuenta"></label>
+    <p id="fallo-correo" class="error"></p>
+    <p class="resultado" role="status"></p>
+    <div class="dlg-pie">
+      <button type="button" class="boton secundario" id="probar-correo">Enviar prueba</button>
+      <button class="boton">Guardar correo</button>
+    </div>
+  </form>
+  <form id="form-telegram" novalidate>
+    <h3>Telegram</h3>
+    <p class="ayuda">Llega como notificación al celular, con la foto. En Telegram buscá @BotFather, mandale /newbot y copiá el token. Después escribile «hola» a tu bot nuevo.</p>
+    <label>Token del bot <input type="password" name="token" autocomplete="new-password"></label>
+    <button class="boton secundario">Buscar chat</button>
+    <div id="chats" class="encontradas"></div>
+    <p id="chat-vinculado"></p>
+    <label class="casilla"><input type="checkbox" name="activo"><span>Avisarme por Telegram</span></label>
+    <p id="fallo-telegram" class="error"></p>
+    <p class="resultado" role="status"></p>
+    <button type="button" class="boton secundario" id="probar-telegram">Enviar prueba</button>
+  </form>
+</dialog>
+
+<dialog id="dlg-movimientos" class="ancho" aria-labelledby="titulo-movimientos">
+  <div class="dlg-cabeza"><h2 id="titulo-movimientos">Movimientos</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+  <ul id="eventos" class="eventos"></ul>
+  <div class="dlg-pie">
+    <button type="button" class="boton secundario" id="borrar-eventos" hidden>Borrar todos</button>
+    <button type="button" class="boton secundario" data-accion="ajustes">Ajustes de avisos</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-foto" class="ancho" aria-labelledby="foto-titulo">
+  <div class="dlg-cabeza"><h2 id="foto-titulo">Movimiento</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+  <img id="foto" alt="">
+</dialog>
+
+<dialog id="dlg-confirmar" aria-labelledby="titulo-confirmar">
+  <form method="dialog">
+    <h2 id="titulo-confirmar">Confirmar</h2>
+    <p></p>
+    <div class="dlg-pie">
+      <button class="boton secundario" value="no" autofocus>Cancelar</button>
+      <button class="boton peligro" value="si" id="confirmar-si">Eliminar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="avisos-flotantes" class="flotantes" role="status" aria-live="polite"></div>
+</body>
+</html>
