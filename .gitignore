@@ -1,0 +1,19 @@
+# Paquetes instalados
+node_modules/
+
+# Datos de cada instalación: clave, cámaras, certificado, fotos de eventos
+datos/
+*.pem
+*.key
+*.crt
+.env
+.env.*
+!.env.example
+
+# Archivos generados
+*.log
+*.zip
+dist/
+coverage/
+.DS_Store
+Thumbs.db
