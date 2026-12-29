@@ -1,5 +1,6 @@
 // Controles de la cámara elegida: Encuadre, pad, zoom y motor.
-import { $, $$, guardado } from './util.js';
+import { $, $$, guardado, abrir } from './util.js';
+import { idEquipo } from './publicar.js';
 import * as V from './vista.js';
 
 export class Panel {
@@ -15,6 +16,7 @@ export class Panel {
     mosaico.alDibujar = () => this.dibujarMini();
     this.armarPad();
     this.armarMini();
+    this.armarLuz();
     this.zoom.addEventListener('input', () => this.zoomear(V.ZOOM_MAX ** (this.zoom.value / 100)));
     $('#ver-completa').addEventListener('click', () => this.completa());
     for (const r of $$('input[name=modo]', this.raiz)) {
@@ -59,6 +61,53 @@ export class Panel {
     $('#editar-actual').disabled = !cam;
     this.claveMini = '';
     this.mostrarZoom();
+    this.pintarLuz();
+  }
+
+  armarLuz() {
+    const grupo = $('#luz');
+    const hoja = $('#dlg-luz');
+    this.luzEsperas = new Map();
+    // En pantallas chicas los controles viven en una ventana; en grandes, en la columna.
+    $('#abrir-luz').addEventListener('click', () => {
+      $('#luz-hoja').append(grupo);
+      abrir(hoja);
+    });
+    hoja.addEventListener('close', () => $('.panel-pie', this.raiz).before(grupo));
+    for (const r of $$('input[name=luz]', grupo)) r.addEventListener('change', () => this.mandarLuz(this.mosaico.seleccionada, { modo: r.value }));
+    $('#luz-ajuste').addEventListener('input', (e) => this.mandarLuz(this.mosaico.seleccionada, { ajuste: Number(e.target.value) }));
+  }
+
+  pintarLuz() {
+    const l = this.mosaico.seleccionada?.luz;
+    $('#luz').hidden = !l;
+    $('#abrir-luz').hidden = !l;
+    if (!l) {
+      if ($('#dlg-luz').open) $('#dlg-luz').close();
+      return;
+    }
+    for (const r of $$('input[name=luz]')) r.checked = r.value === l.modo;
+    $('#luz-ajuste').value = l.ajuste;
+    $('#luz-ajuste').disabled = l.modo !== 'mirada';
+  }
+
+  // La zona que se mide es la que este visor está viendo de esa cámara.
+  mandarLuz(cam, cambios) {
+    if (!cam?.luz) return;
+    cam.luz = { ...cam.luz, ...cambios, de: idEquipo() };
+    const m = this.mosaico.medidas(cam.id);
+    const zona = m ? V.visible(V.limitar(this.mosaico.encuadre(cam.id), m.W, m.H, m.iw, m.ih), m.W, m.H, m.iw, m.ih) : { x: 0, y: 0, w: 1, h: 1 };
+    this.conexion.enviar({ t: 'luz', camId: cam.id, modo: cam.luz.modo, ajuste: cam.luz.ajuste, de: cam.luz.de, zona });
+    this.pintarLuz();
+  }
+
+  // Al moverse o acercarse, la luz sigue a quien la configuró.
+  seguirLuz(camId) {
+    clearTimeout(this.luzEsperas.get(camId));
+    this.luzEsperas.set(camId, setTimeout(() => {
+      const cam = this.mosaico.camaras.find((c) => c.id === camId);
+      if (cam?.luz?.modo === 'mirada' && cam.luz.de === idEquipo()) this.mandarLuz(cam, {});
+    }, 400));
   }
 
   mostrarZoom() {

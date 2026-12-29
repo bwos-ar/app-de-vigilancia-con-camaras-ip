@@ -13,9 +13,27 @@ export function desempaquetar(datos) {
   return { id: datos.toString('ascii', 2, 2 + datos[1]), jpeg: datos.subarray(2 + datos[1]) };
 }
 
+const entre = (v, min, max) => Math.min(max, Math.max(min, v));
+
+// Datos de luz que llegan de un navegador: se validan y se recortan. null si no sirven.
+export function estadoLuz(m) {
+  if (!m || !['auto', 'mirada'].includes(m.modo)) return null;
+  return { modo: m.modo, ajuste: Number.isFinite(m.ajuste) ? entre(m.ajuste, -2, 2) : 0, de: typeof m.de === 'string' ? m.de.slice(0, 80) : '' };
+}
+
+export function ordenLuz(m) {
+  const estado = estadoLuz(m);
+  const z = m?.zona;
+  if (!estado || !['x', 'y', 'w', 'h'].every((k) => Number.isFinite(z?.[k]))) return null;
+  const w = entre(z.w, 0.02, 1);
+  const h = entre(z.h, 0.02, 1);
+  return { ...estado, zona: { x: entre(z.x, 0, 1 - w), y: entre(z.y, 0, 1 - h), w, h } };
+}
+
 export class Conexiones {
-  constructor({ hub, motor, buscar, sigueValida, movimientos = () => [] }) {
-    Object.assign(this, { hub, motor, buscar, movimientos });
+  constructor({ hub, motor, buscar, sigueValida, movimientos = () => [], cambioDeLuz = () => {} }) {
+    Object.assign(this, { hub, motor, buscar, movimientos, cambioDeLuz });
+    this.luces = new Map();
     this.wss = new WebSocketServer({ noServer: true, maxPayload: MAX_CUADRO + 64, perMessageDeflate: false });
     this.clientes = new Set();
     this.capsEquipos = new Map();
@@ -109,7 +127,22 @@ export class Conexiones {
       }
       cliente.publicando.add(cam.id);
       this.capsEquipos.set(cam.id, { pan: Boolean(m.ejes?.pan), tilt: Boolean(m.ejes?.tilt), zoom: Boolean(m.ejes?.zoom) });
+      const luz = estadoLuz(m.luz);
+      if (luz) this.luces.set(cam.id, luz);
+      else this.luces.delete(cam.id);
       this.avisarCamaras();
+    } else if (m.t === 'luz') {
+      const orden = this.luces.has(cam.id) && ordenLuz(m);
+      if (orden) this.hub.publicadorDe(cam.id)?.enviar({ t: 'luzOrden', camId: cam.id, ...orden });
+    } else if (m.t === 'luzEstado') {
+      const luz = cliente.publicando.has(cam.id) && this.luces.has(cam.id) && estadoLuz(m);
+      if (!luz) return;
+      const igual = JSON.stringify(luz) === JSON.stringify(this.luces.get(cam.id));
+      this.luces.set(cam.id, luz);
+      if (m.error) this.difundir({ t: 'luzError', camId: cam.id, mensaje: 'Esta cámara no dejó cambiar la luz.' });
+      if (!igual) this.avisarCamaras();
+    } else if (m.t === 'luzCambio') {
+      if (cliente.publicando.has(cam.id)) this.cambioDeLuz(cam.id);
     } else if (m.t === 'dejar') {
       this.dejar(cliente, cam.id);
     } else if (m.t === 'mover') {
@@ -123,12 +156,14 @@ export class Conexiones {
     cliente.publicando.delete(id);
     if (this.hub.despublicar(id, cliente)) {
       this.capsEquipos.delete(id);
+      this.luces.delete(id);
       this.avisarCamaras();
     }
   }
 
   vista(cam) {
-    return vistaPublica(cam, this.capsEquipos.get(cam.id));
+    const v = vistaPublica(cam, this.capsEquipos.get(cam.id));
+    return cam.tipo === 'equipo' ? { ...v, luz: this.luces.get(cam.id) ?? null } : v;
   }
 
   difundir(msg) {
@@ -141,6 +176,7 @@ export class Conexiones {
 
   olvidarCamara(id) {
     this.capsEquipos.delete(id);
+    this.luces.delete(id);
     for (const c of this.clientes) {
       c.viendo.delete(id);
       c.publicando.delete(id);

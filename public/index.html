@@ -97,12 +97,32 @@
       <input type="range" id="zoom" min="0" max="100" value="0" aria-label="Zoom">
       <output id="zoom-valor" for="zoom">1,0×</output>
       <button type="button" data-z="1" data-icono="mas" title="Acercar (+)" aria-label="Acercar"></button>
+      <button type="button" id="abrir-luz" class="abrir-luz" aria-haspopup="dialog" hidden>Luz</button>
+    </div>
+    <div id="luz" class="luz" hidden>
+      <fieldset id="luz-modo">
+        <legend>Luz</legend>
+        <div class="segmentado">
+          <label><input type="radio" name="luz" value="auto" checked><span>Automática</span></label>
+          <label><input type="radio" name="luz" value="mirada"><span>Según lo que miro</span></label>
+        </div>
+      </fieldset>
+      <div class="luz-ajuste">
+        <input type="range" id="luz-ajuste" min="-2" max="2" step="0.25" value="0" aria-label="Más oscura o más clara">
+        <div aria-hidden="true"><span>Más oscura</span><span>Más clara</span></div>
+      </div>
+      <p class="ayuda">Usá «Según lo que miro» si una ventana se ve blanca.</p>
     </div>
     <button type="button" id="editar-actual" class="boton secundario panel-pie" data-accion="editarActual">Editar cámara</button>
   </aside>
 
   <button type="button" id="abrir-controles" class="boton-icono flotar" data-accion="controles" data-icono="controles" aria-expanded="false" title="Controles" aria-label="Mostrar u ocultar controles"></button>
 </div>
+
+<dialog id="dlg-luz" aria-labelledby="titulo-luz">
+  <div class="dlg-cabeza"><h2 id="titulo-luz">Luz</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
+  <div id="luz-hoja"></div>
+</dialog>
 
 <dialog id="dlg-menu" aria-labelledby="titulo-menu">
   <div class="dlg-cabeza"><h2 id="titulo-menu">Menú</h2><button type="button" class="boton-icono" data-cerrar data-icono="cerrar" aria-label="Cerrar"></button></div>
@@ -128,6 +148,8 @@
       <label><input type="radio" name="tipo" value="seguridad"><span><strong>Cámara de seguridad</strong>Hikvision, Dahua, Tapo, Reolink u otra con ONVIF</span></label>
       <label><input type="radio" name="tipo" value="direccion"><span><strong>Dirección completa</strong>Si ya sabés la URL del video</span></label>
     </fieldset>
+
+    <p id="nota-sin-luz" class="ayuda" hidden>Esta cámara no deja ajustar la luz desde Garita. Si una ventana se ve blanca, hacé que ocupe más parte de la imagen o acercá la cámara al vidrio. En Windows 11 también podés bajar el brillo en Configuración, Bluetooth y dispositivos, Cámaras.</p>
 
     <p id="nota-equipo" hidden>Para cambiar qué lente usa, abrí Garita en ese equipo.</p>
 

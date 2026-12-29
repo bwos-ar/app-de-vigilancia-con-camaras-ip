@@ -38,14 +38,19 @@ export class Analizador {
     this.reiniciar();
   }
 
-  reiniciar() {
+  // rapido: se reaprende el fondo en pocas muestras.
+  reiniciar({ rapido = false } = {}) {
     this.muestras = 0;
     this.ventana = [];
+    this.rapido = rapido;
   }
 
   procesar(gris) {
     const actual = suavizar(gris, this.actual);
-    if (this.muestras === 0) this.fondo.set(actual);
+    if (this.muestras === 0) {
+      this.fondo.set(actual);
+      if (this.rapido) this.muestras = Math.max(0, this.calentamiento - 5);
+    }
     this.muestras += 1;
     if (this.muestras <= this.calentamiento) {
       for (let i = 0; i < PIXELES; i += 1) this.fondo[i] += 0.3 * (actual[i] - this.fondo[i]);
@@ -180,6 +185,13 @@ class Vigilante {
     this.terminar();
   }
 
+  // La cámara está ajustando la luz. Si ya hay un movimiento en curso, se sigue mirando.
+  pausarLuz(ms) {
+    if (this.evento) return;
+    this.pausadoHasta = Math.max(this.pausadoHasta, this.detector.ahora() + ms);
+    this.analizador.reiniciar({ rapido: true });
+  }
+
   muestra(gris, jpeg) {
     const ahora = this.detector.ahora();
     if (ahora < this.pausadoHasta || !jpeg) return;
@@ -262,6 +274,10 @@ export class Detector {
     this.vigilantes.delete(id);
     this.hub.desuscribir(id, v);
     v.cerrar();
+  }
+
+  pausarPorLuz(id) {
+    this.vigilantes.get(id)?.pausarLuz(2000);
   }
 
   pausarPorMotor(id) {

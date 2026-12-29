@@ -250,7 +250,7 @@ export class Mosaico {
     clearTimeout(this.guardando?.[id]);
     this.guardando ??= {};
     this.guardando[id] = setTimeout(() => guardado.poner(`encuadre.${id}`, this.encuadres.get(id)), 250);
-    this.alEncuadrar?.();
+    this.alEncuadrar?.(id);
   }
 
   // Datos para calcular el encuadre de una cámara sobre su casillero.

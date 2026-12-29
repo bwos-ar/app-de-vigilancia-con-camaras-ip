@@ -1,6 +1,7 @@
 // Agregar, editar y listar cámaras; conectar otros equipos.
 import { $, $$, el, api, abrir, confirmar, avisar, guardado } from './util.js';
 import { icono } from './iconos.js';
+import { soporteLuz } from './luz.js';
 import { idEquipo, nombreEquipo, esCelular, abrirCamara, idPorNombre, listarCamaras, leerEleccion, explicarCamara } from './publicar.js';
 
 const PUERTOS_APP = { ipwebcam: 8080, droidcam: 4747 };
@@ -144,6 +145,7 @@ export class Formulario {
       this.vista.srcObject = stream;
       this.vista.hidden = false;
       this.vista.play().catch(() => {});
+      $('#nota-sin-luz').hidden = !this.propia || Boolean(soporteLuz(stream.getVideoTracks()[0].getCapabilities?.()));
       const opciones = await listarCamaras();
       if (!vigente()) return;
       const select = this.f.elements.videoInput;
@@ -164,6 +166,7 @@ export class Formulario {
     this.previaAjena = false;
     this.vista.srcObject = null;
     this.vista.hidden = true;
+    $('#nota-sin-luz').hidden = true;
   }
 
   olvidarDeteccion() {

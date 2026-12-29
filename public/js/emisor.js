@@ -101,6 +101,8 @@ conexion.addEventListener('cortada', pintar);
 conexion.addEventListener('sinsesion', () => location.reload());
 conexion.addEventListener('mensaje', ({ detail: m }) => {
   if (m.t === 'ptzOrden') publicador.mover(m.camId, m);
+  else if (m.t === 'luzOrden') publicador.luz(m.camId, m);
+  else if (m.t === 'luzError') avisar(m.mensaje, true);
   else if (m.t === 'camaras') {
     const antes = camara;
     buscarPropia().then(() => {

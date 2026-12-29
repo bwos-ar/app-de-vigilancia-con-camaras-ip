@@ -82,6 +82,7 @@ export async function iniciar({
     motor,
     buscar,
     movimientos: () => detector.activas(),
+    cambioDeLuz: (camId) => detector.pausarPorLuz(camId),
     sigueValida: (h) => auth.sesiones[h] > Date.now(),
   });
 

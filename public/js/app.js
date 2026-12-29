@@ -37,7 +37,10 @@ const mosaico = new Mosaico({
   alAgregar: () => formulario.abrirPara(null),
 });
 panel = new Panel({ mosaico, conexion });
-mosaico.alEncuadrar = () => panel.mostrarZoom();
+mosaico.alEncuadrar = (id) => {
+  panel.mostrarZoom();
+  panel.seguirLuz(id);
+};
 const avisos = new Avisos({ camaras: () => camaras, recargar });
 
 function encender(cam) {
@@ -97,7 +100,8 @@ conexion.addEventListener('mensaje', ({ detail: m }) => {
   else if (m.t === 'camaras') recargar().catch(() => {});
   else if (m.t === 'avisos') avisos.cargar(false).catch(() => {});
   else if (m.t === 'ptzOrden') publicador.mover(m.camId, m);
-  else if (m.t === 'ptzError') avisar(m.mensaje, true);
+  else if (m.t === 'ptzError' || m.t === 'luzError') avisar(m.mensaje, true);
+  else if (m.t === 'luzOrden') publicador.luz(m.camId, m);
   else if (m.t === 'movimiento') mosaico.ponerMovimiento(m.camId, m.activo);
   else if (m.t === 'evento' && $('#dlg-movimientos').open) avisos.listar();
   else if (m.t === 'reemplazado') {

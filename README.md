@@ -14,12 +14,14 @@ Garita corre en una PC. Los demás equipos (celular, tablet, otra PC) entran des
 
 Bajá la carpeta del proyecto (en GitHub: botón **Code**, **Download ZIP**) y descomprimila.
 
-- **Windows:** doble clic en `iniciar.bat`.
+- **Windows:** doble clic en `iniciar.bat`. Desde PowerShell, parado en la carpeta: `.\iniciar.bat`.
 - **Mac o Linux:** abrí una terminal en la carpeta y ejecutá `./iniciar.sh` (o `sh iniciar.sh`).
 
 La primera vez instala lo necesario y abre el navegador. Para cerrar Garita, cerrá la ventana o apretá Ctrl + C.
 
 Si Windows pregunta por el firewall, permití el acceso en **redes privadas**. Sin eso los otros equipos no pueden entrar.
+
+**Para actualizar:** cerrá Garita, reemplazá los archivos por los de la versión nueva **sin borrar la carpeta `datos`** (ahí están tu clave y tus cámaras) y volvé a abrirla.
 
 ## Primeros pasos
 
@@ -71,6 +73,21 @@ El zoom **digital** funciona con todas las cámaras: agranda la imagen que llega
 | Pantalla completa | botón | botón | `F` |
 
 Los botones de flechas y de `+` y `-` se mantienen apretados. El recuadro chico muestra qué parte estás viendo y se puede arrastrar.
+
+## Si una ventana se ve blanca de día
+
+La cámara ajusta la luz para el cuarto oscuro y la ventana queda quemada. Hay que corregirlo en la cámara; el zoom no puede recuperar lo que se quemó.
+
+1. Acercá el zoom a la ventana.
+2. En **Luz** (en el celular, el botón **Luz**) elegí **Según lo que miro**. Garita mide solo lo que estás viendo. Con **Más oscura / Más clara** lo afinás.
+3. **Ver completa** vuelve a medir toda la imagen. **Automática** deja todo como antes.
+
+Sirve con webcams y cámaras de celular que permiten manejar la exposición desde el navegador. Si no ves **Luz**, esa cámara no lo permite:
+
+- Hacé que la ventana ocupe más parte de la imagen, o poné la cámara cerca del vidrio.
+- En Windows 11: **Configuración > Bluetooth y dispositivos > Cámaras** tiene brillo y contraste.
+- En cámaras IP, activá **WDR/HDR** o la compensación de contraluz (**BLC/HLC**) en la app de la cámara.
+- En la app **IP Webcam**, ajustá o trabá la exposición desde la misma app.
 
 ## Usar un celular viejo como cámara
 
